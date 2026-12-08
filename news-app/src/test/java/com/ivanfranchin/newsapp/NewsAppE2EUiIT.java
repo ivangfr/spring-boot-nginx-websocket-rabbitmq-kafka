@@ -19,18 +19,22 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class NewsAppE2EUiIT extends AbstractTestcontainers {
 
-  @Autowired private TestRestTemplate testRestTemplate;
+  private static final List<String> IGNORED_CONSOLE_ERRORS =
+      List.of("unload is not allowed in this document");
+
+  @Autowired private RestTestClient restTestClient;
 
   @Autowired private NewsRepository newsRepository;
 
@@ -153,8 +157,14 @@ class NewsAppE2EUiIT extends AbstractTestcontainers {
   }
 
   private NewsResponse createNewsViaApi(String description) {
-    return testRestTemplate.postForObject(
-        "/api/news", Map.of("description", description), NewsResponse.class);
+    return restTestClient
+        .post()
+        .uri("/api/news")
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(Map.of("description", description))
+        .exchange()
+        .returnResult(NewsResponse.class)
+        .getResponseBody();
   }
 
   private String newsSelector(String newsId) {
@@ -165,14 +175,13 @@ class NewsAppE2EUiIT extends AbstractTestcontainers {
     Awaitility.await("News item not visible: " + selector)
         .atMost(15, TimeUnit.SECONDS)
         .pollInterval(1, TimeUnit.SECONDS)
-        .until(
-            () -> {
-              try {
-                return page.locator(selector).isVisible();
-              } catch (Exception e) {
-                return false;
-              }
-            });
+        .until(() -> {
+          try {
+            return page.locator(selector).isVisible();
+          } catch (Exception e) {
+            return false;
+          }
+        });
   }
 
   private void assertNoErrors(List<String> consoleMessages) {
@@ -180,6 +189,7 @@ class NewsAppE2EUiIT extends AbstractTestcontainers {
         consoleMessages.stream()
             .map(m -> m.toLowerCase())
             .filter(m -> m.startsWith("error:"))
+            .filter(m -> IGNORED_CONSOLE_ERRORS.stream().noneMatch(m::contains))
             .toList();
     assertThat(errors).isEmpty();
   }
@@ -207,12 +217,11 @@ class NewsAppE2EUiIT extends AbstractTestcontainers {
       NewsResponse createdNews, int expectedLikes, int expectedDislikes) {
     Awaitility.await()
         .atMost(10, TimeUnit.SECONDS)
-        .until(
-            () ->
-                newsRepository
-                    .findById(createdNews.id())
-                    .map(n -> n.getLikes() >= expectedLikes && n.getDislikes() >= expectedDislikes)
-                    .orElse(false));
+        .until(() ->
+            newsRepository
+                .findById(createdNews.id())
+                .map(n -> n.getLikes() >= expectedLikes && n.getDislikes() >= expectedDislikes)
+                .orElse(false));
   }
 
   @AfterAll

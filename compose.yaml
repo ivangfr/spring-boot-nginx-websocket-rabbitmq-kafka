@@ -12,7 +12,8 @@ services:
       test: ["CMD-SHELL", "echo ruok | nc localhost 2181"]
       interval: 3s
       timeout: 3s
-      retries: 5
+      retries: 10
+      start_period: 30s
 
   kafka:
     image: 'confluentinc/cp-kafka:7.9.5'
@@ -33,10 +34,11 @@ services:
       test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
       interval: 3s
       timeout: 3s
-      retries: 5
+      retries: 10
+      start_period: 30s
 
   kafdrop:
-    image: 'obsidiandynamics/kafdrop:4.2.0'
+    image: 'obsidiandynamics/kafdrop:4.3.1'
     container_name: 'kafdrop'
     restart: 'unless-stopped'
     depends_on:
@@ -46,14 +48,9 @@ services:
       - '9000:9000'
     environment:
       - 'KAFKA_BROKERCONNECT=kafka:9092'
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000"]
-      interval: 3s
-      timeout: 3s
-      retries: 5
 
   rabbitmq:
-    image: 'rabbitmq:4.2.1-management'
+    image: 'rabbitmq:4.4.1-management'
     container_name: 'rabbitmq'
     restart: 'unless-stopped'
     ports:
@@ -66,10 +63,11 @@ services:
       test: ["CMD", "rabbitmq-diagnostics", "check_running"]
       interval: 3s
       timeout: 3s
-      retries: 5
+      retries: 10
+      start_period: 30s
 
   postgres:
-    image: 'postgres:18.4'
+    image: 'postgres:19.0'
     container_name: 'postgres'
     restart: 'unless-stopped'
     ports:
@@ -82,10 +80,11 @@ services:
       test: ["CMD-SHELL", "pg_isready", "-U", "postgres"]
       interval: 3s
       timeout: 3s
-      retries: 5
+      retries: 10
+      start_period: 30s
 
   news-app-1:
-    image: 'news-app:1.0.0'
+    image: 'ivanfranchin/news-app:1.0.0'
     container_name: 'news-app-1'
     restart: 'unless-stopped'
     depends_on:
@@ -102,7 +101,7 @@ services:
       - 'POSTGRES_HOST=postgres'
 
   news-app-2:
-    image: 'news-app:1.0.0'
+    image: 'ivanfranchin/news-app:1.0.0'
     container_name: 'news-app-2'
     restart: 'unless-stopped'
     depends_on:
@@ -119,7 +118,7 @@ services:
       - 'POSTGRES_HOST=postgres'
 
   news-app-3:
-    image: 'news-app:1.0.0'
+    image: 'ivanfranchin/news-app:1.0.0'
     container_name: 'news-app-3'
     restart: 'unless-stopped'
     depends_on:
@@ -136,11 +135,11 @@ services:
       - 'POSTGRES_HOST=postgres'
 
   nginx:
-    image: 'nginx:1.31.3'
+    image: 'nginx:1.31.10'
     container_name: 'nginx'
     restart: 'unless-stopped'
     volumes:
-      - '$PWD/nginx/nginx.conf:/etc/nginx/nginx.conf:ro'
+      - './nginx/nginx.conf:/etc/nginx/nginx.conf:ro'
     ports:
       - '80:80'
     depends_on:

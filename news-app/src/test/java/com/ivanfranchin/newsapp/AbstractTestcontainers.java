@@ -13,10 +13,10 @@ import org.testcontainers.utility.DockerImageName;
 public abstract class AbstractTestcontainers {
 
   @Container
-  static PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:18.4");
+  static PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:19.0");
 
   @Container
-  static RabbitMQContainer rabbitMQContainer = new RabbitMQContainer("rabbitmq:4.2.1-management");
+  static RabbitMQContainer rabbitMQContainer = new RabbitMQContainer("rabbitmq:4.4.1-management");
 
   @Container
   static ConfluentKafkaContainer kafkaContainer =

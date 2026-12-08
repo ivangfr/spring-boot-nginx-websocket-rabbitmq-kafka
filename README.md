@@ -105,7 +105,7 @@ Add the following line to `/etc/hosts`
 127.0.0.1 news-app.lb
 ```
 
-## Start Docker Compose services
+## Start Compose services
 
 In a terminal and inside the `spring-boot-nginx-websocket-rabbitmq-kafka` root folder run:
 ```bash
@@ -156,7 +156,7 @@ podman compose up -d
     - Apply the changes in the `nginx/nginx.conf` file;
     - Execute the following command to access the `nginx` Docker container:
       ```bash
-      docker exec -it nginx bash
+      podman exec -it nginx bash
       ```
     - In the `nginx` Docker container terminal, run:
       ```bash
@@ -168,7 +168,7 @@ podman compose up -d
 
   - Execute the following command to access the `psql` terminal:
     ```bash
-    docker exec -it postgres psql -U postgres -d newsdb
+    podman exec -it postgres psql -U postgres -d newsdb
     ```
   - In the terminal, we can select all news records by running:
     ```sql
@@ -186,7 +186,7 @@ podman compose up -d
 
 ## Shutdown
 
-To stop and remove Docker Compose containers, network, and volumes, go to a terminal and, inside the `spring-boot-nginx-websocket-rabbitmq-kafka` root folder, run the following command:
+To stop and remove Compose containers, network, and volumes, go to a terminal and, inside the `spring-boot-nginx-websocket-rabbitmq-kafka` root folder, run the following command:
 ```bash
 podman compose down -v
 ```

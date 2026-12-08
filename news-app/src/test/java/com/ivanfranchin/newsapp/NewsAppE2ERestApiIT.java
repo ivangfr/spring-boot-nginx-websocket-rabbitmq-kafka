@@ -4,25 +4,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ivanfranchin.newsapp.news.dto.NewsResponse;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class NewsAppE2ERestApiIT extends AbstractTestcontainers {
 
   private static final String API_PATH = "/api/news";
 
-  @Autowired private TestRestTemplate testRestTemplate;
+  @Autowired private RestTestClient restTestClient;
 
   @Test
   void publishNews_thenRetrievedViaApi() {
@@ -34,9 +33,13 @@ class NewsAppE2ERestApiIT extends AbstractTestcontainers {
     assertThat(createdNews.likes()).isEqualTo(0);
     assertThat(createdNews.dislikes()).isEqualTo(0);
 
-    ResponseEntity<List> response = testRestTemplate.getForEntity(API_PATH, List.class);
-    @SuppressWarnings("unchecked")
-    List<NewsResponse> allNews = response.getBody();
+    List<NewsResponse> allNews =
+        restTestClient
+            .get()
+            .uri(API_PATH)
+            .exchange()
+            .returnResult(new ParameterizedTypeReference<List<NewsResponse>>() {})
+            .getResponseBody();
     assertThat(allNews).hasSizeGreaterThanOrEqualTo(1);
   }
 
@@ -48,18 +51,24 @@ class NewsAppE2ERestApiIT extends AbstractTestcontainers {
       assertThat(created.description()).contains("News item " + i);
     }
 
-    ResponseEntity<List> response = testRestTemplate.getForEntity(API_PATH, List.class);
-    @SuppressWarnings("unchecked")
-    List<NewsResponse> allNews = response.getBody();
+    List<NewsResponse> allNews =
+        restTestClient
+            .get()
+            .uri(API_PATH)
+            .exchange()
+            .returnResult(new ParameterizedTypeReference<List<NewsResponse>>() {})
+            .getResponseBody();
     assertThat(allNews).hasSizeGreaterThanOrEqualTo(3);
   }
 
   private NewsResponse postNews(String description) {
-    HttpHeaders headers = new HttpHeaders();
-    headers.setContentType(MediaType.APPLICATION_JSON);
-    String requestBody = "{\"description\":\"" + description + "\"}";
-
-    return testRestTemplate.postForObject(
-        API_PATH, new HttpEntity<>(requestBody, headers), NewsResponse.class);
+    return restTestClient
+        .post()
+        .uri(API_PATH)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(Map.of("description", description))
+        .exchange()
+        .returnResult(NewsResponse.class)
+        .getResponseBody();
   }
 }
