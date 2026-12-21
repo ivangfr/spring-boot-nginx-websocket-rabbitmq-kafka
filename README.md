@@ -109,7 +109,7 @@ Add the following line to `/etc/hosts`
 
 In a terminal and inside the `spring-boot-nginx-websocket-rabbitmq-kafka` root folder run:
 ```bash
-podman compose up -d
+docker compose up -d
 ```
 
 ## Simulation
@@ -156,7 +156,7 @@ podman compose up -d
     - Apply the changes in the `nginx/nginx.conf` file;
     - Execute the following command to access the `nginx` Docker container:
       ```bash
-      podman exec -it nginx bash
+      docker exec -it nginx bash
       ```
     - In the `nginx` Docker container terminal, run:
       ```bash
@@ -168,7 +168,7 @@ podman compose up -d
 
   - Execute the following command to access the `psql` terminal:
     ```bash
-    podman exec -it postgres psql -U postgres -d newsdb
+    docker exec -it postgres psql -U postgres -d newsdb
     ```
   - In the terminal, we can select all news records by running:
     ```sql
@@ -188,7 +188,7 @@ podman compose up -d
 
 To stop and remove Compose containers, network, and volumes, go to a terminal and, inside the `spring-boot-nginx-websocket-rabbitmq-kafka` root folder, run the following command:
 ```bash
-podman compose down -v
+docker compose down -v
 ```
 
 ## Running Integration Tests

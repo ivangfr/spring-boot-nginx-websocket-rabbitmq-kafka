@@ -7,7 +7,7 @@ This project includes tools to benchmark and compare different Spring Boot optim
 **1. Start the required Docker Compose services:**
 
 ```bash
-podman compose up -d zookeeper kafka rabbitmq postgres
+docker compose up -d zookeeper kafka rabbitmq postgres
 ```
 
 **2. Build the application JAR:**
@@ -108,5 +108,5 @@ Then load the generated CSV file (e.g. `results-2025-01-01-120000.csv`) using th
 To stop and remove the Docker Compose services started for benchmarking:
 
 ```bash
-podman compose down -v
+docker compose down -v
 ```
