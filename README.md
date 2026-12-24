@@ -191,7 +191,7 @@ To stop and remove Compose containers, network, and volumes, go to a terminal an
 docker compose down -v
 ```
 
-## Running Integration Tests
+## Running Tests
 
 Run the integration tests from the project root:
 

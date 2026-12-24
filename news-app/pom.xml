@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.ivanfranchin</groupId>
@@ -25,9 +25,8 @@
         <url/>
     </scm>
     <properties>
-        <spring-cloud.version>2026.0.0</spring-cloud.version>
-        <awaitility.version>4.4.0</awaitility.version>
-        <playwright.version>1.65.2</playwright.version>
+        <spring-cloud.version>2026.0.1</spring-cloud.version>
+        <playwright.version>1.66.1</playwright.version>
     </properties>
     <dependencies>
         <dependency>
@@ -82,7 +81,6 @@
         <dependency>
             <groupId>org.awaitility</groupId>
             <artifactId>awaitility</artifactId>
-            <version>${awaitility.version}</version>
             <scope>test</scope>
         </dependency>
 
